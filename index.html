@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HR Manager PRO</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'base': 'var(--color-base)',
+              'accent': 'var(--color-accent)',
+              'accent-hover': 'var(--color-accent-hover)',
+              'text-primary': 'var(--color-text-primary)',
+              'text-secondary': 'var(--color-text-secondary)',
+              'success': 'var(--color-success)',
+              'error': 'var(--color-error)',
+              'warning': 'var(--color-warning)',
+              'border-color': 'var(--color-border-color)',
+              'shadow-light': 'var(--color-shadow-light)',
+              'shadow-dark': 'var(--color-shadow-dark)',
+              'badge-text': 'var(--color-badge-text)',
+            },
+            boxShadow: {
+              'neumorphic': '6px 6px 12px var(--color-shadow-dark), -6px -6px 12px var(--color-shadow-light)',
+              'neumorphic-sm': '3px 3px 6px var(--color-shadow-dark), -3px -3px 6px var(--color-shadow-light)',
+              'neumorphic-inset': 'inset 6px 6px 12px var(--color-shadow-dark), inset -6px -6px 12px var(--color-shadow-light)',
+              'neumorphic-inset-sm': 'inset 3px 3px 6px var(--color-shadow-dark), inset -3px -3px 6px var(--color-shadow-light)',
+            },
+            animation: {
+              'pulse-yellow': 'pulse-yellow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'blob': 'blob 7s infinite',
+              'fade-in-up': 'fadeInUp 0.4s ease-out forwards',
+              'fade-in': 'fadeIn 0.3s ease-in-out forwards',
+            },
+            keyframes: {
+              'pulse-yellow': {
+                '0%, 100%': { 
+                  opacity: '1',
+                  boxShadow: 'inset 6px 6px 12px var(--color-shadow-dark), inset -6px -6px 12px var(--color-shadow-light)',
+                },
+                '50%': { 
+                  opacity: '0.8', 
+                  boxShadow: '0 0 0 4px rgba(255, 171, 0, 0.8), inset 6px 6px 12px var(--color-shadow-dark), inset -6px -6px 12px var(--color-shadow-light)',
+                },
+              },
+              blob: {
+                '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                '100%': { transform: 'translate(0px, 0px) scale(1)' },
+              },
+              fadeInUp: {
+                'from': { opacity: '0', transform: 'translateY(10px)' },
+                'to': { opacity: '1', transform: 'translateY(0)' },
+              },
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              }
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+      :root {
+        /* User-configurable colors with defaults */
+        --user-accent: #4ECDC4;
+        --user-accent-hover: #3DB8AD;
+
+        /* Light Theme */
+        --user-light-base: #E0E5EC;
+        --user-light-text-primary: #31363c;
+        --user-light-text-secondary: #5a6168;
+        --user-light-border-color: #c8cdd3;
+        --user-light-shadow-light: #FFFFFF;
+        --user-light-shadow-dark: #a3b1c6;
+        --user-light-badge-text: #31363c;
+        
+        /* Dark Theme */
+        --user-dark-base: #31363c;
+        --user-dark-text-primary: #E0E0E0;
+        --user-dark-text-secondary: #B0B0B0;
+        --user-dark-border-color: #2a2e33;
+        --user-dark-shadow-light: #3c424a;
+        --user-dark-shadow-dark: #262a2f;
+        --user-dark-badge-text: #31363c;
+
+        /* General Static Colors */
+        --color-success: #00C853;
+        --color-error: #D32F2F;
+        --color-warning: #FFAB00;
+
+        /* Dynamic Colors for Light Theme */
+        --color-base: var(--user-light-base);
+        --color-text-primary: var(--user-light-text-primary);
+        --color-text-secondary: var(--user-light-text-secondary);
+        --color-border-color: var(--user-light-border-color);
+        --color-shadow-light: var(--user-light-shadow-light);
+        --color-shadow-dark: var(--user-light-shadow-dark);
+        --color-badge-text: var(--user-light-badge-text);
+        
+        /* Dynamic Accent for both themes */
+        --color-accent: var(--user-accent);
+        --color-accent-hover: var(--user-accent-hover);
+      }
+      .dark {
+        /* Dynamic Colors for Dark Theme */
+        --color-base: var(--user-dark-base);
+        --color-text-primary: var(--user-dark-text-primary);
+        --color-text-secondary: var(--user-dark-text-secondary);
+        --color-border-color: var(--user-dark-border-color);
+        --color-shadow-light: var(--user-dark-shadow-light);
+        --color-shadow-dark: var(--user-dark-shadow-dark);
+        --color-badge-text: var(--user-dark-badge-text);
+      }
+      /* Globally disable focus outlines for buttons and links to prevent flashing */
+      button:focus, button:focus-visible, a:focus, a:focus-visible {
+        outline: none !important;
+      }
+      /* Animations helpers */
+      .animation-delay-2000 {
+        animation-delay: 2s;
+      }
+      .animation-delay-4000 {
+        animation-delay: 4s;
+      }
+      /* Hide scrollbar visually but keep functionality */
+      .custom-scrollbar {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+      }
+      .custom-scrollbar::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+      
+      /* Typography enhancement */
+      body {
+          line-height: 1.6;
+          letter-spacing: 0.01em;
+      }
+      h1, h2, h3, h4, h5, h6 {
+          line-height: 1.3;
+          letter-spacing: -0.01em;
+      }
+
+      /* RUTH-style Neumorphic Text - High Contrast */
+      .text-neumorphic {
+          color: var(--color-text-primary);
+          text-shadow: 
+              3px 3px 6px var(--color-shadow-dark), 
+              -1px -1px 2px var(--color-shadow-light);
+      }
+      
+      .text-neumorphic-accent {
+          color: var(--color-accent);
+          text-shadow: 
+              3px 3px 6px var(--color-shadow-dark), 
+              -1px -1px 2px var(--color-shadow-light);
+      }
+
+      /* Large variant for Welcome Screen */
+      .text-neumorphic-lg {
+          color: var(--color-text-primary);
+          text-shadow: 
+              4px 4px 12px var(--color-shadow-dark), 
+              -2px -2px 6px var(--color-shadow-light);
+      }
+      
+      .text-neumorphic-accent-lg {
+          color: var(--color-accent);
+          text-shadow: 
+              4px 4px 12px var(--color-shadow-dark), 
+              -2px -2px 6px var(--color-shadow-light);
+      }
+
+      .text-glow-glitch {
+        color: var(--color-accent);
+        text-shadow: 
+            0px 1px 2px rgba(0, 0, 0, 0.5), /* Softer drop shadow for depth */
+            0 0 5px var(--color-accent), /* Glow effect */
+            0.5px 0 0px var(--color-error), /* Red shift for aberration */
+            -0.5px 0 0px var(--color-accent-hover); /* Blue shift for aberration */
+      }
+      /* Leaflet specific override for dark mode popups */
+      .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+          background: var(--color-base) !important;
+          color: var(--color-text-primary) !important;
+          box-shadow: 3px 3px 6px var(--color-shadow-dark), -3px -3px 6px var(--color-shadow-light) !important;
+      }
+      .leaflet-container {
+          font-family: inherit !important;
+      }
+    </style>
+    <style>
+      .loadingspinner {
+        /* ... (previous loading spinner styles remain) ... */
+        --square: 26px;
+        --offset: 30px;
+        --duration: 2.4s;
+        --delay: 0.2s;
+        --timing-function: ease-in-out;
+        --in-duration: 0.4s;
+        --in-delay: 0.1s;
+        --in-timing-function: ease-out;
+        width: calc( 3 * var(--offset) + var(--square));
+        height: calc( 2 * var(--offset) + var(--square));
+        padding: 0px;
+        margin-left: auto;
+        margin-right: auto;
+        margin-top: 10px;
+        margin-bottom: 30px;
+        position: relative;
+      }
+      /* ... (rest of spinner styles) ... */
+       .loadingspinner div {
+        display: inline-block;
+        background: var(--color-accent);
+        border: none;
+        border-radius: 2px;
+        width: var(--square);
+        height: var(--square);
+        position: absolute;
+        padding: 0px;
+        margin: 0px;
+        font-size: 6pt;
+        color: black;
+      }
+      /* ... square animations ... */
+      .loadingspinner #square1 { left: calc( 0 * var(--offset) ); top: calc( 0 * var(--offset) ); animation: square1 var(--duration) var(--delay) var(--timing-function) infinite, squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both; }
+      .loadingspinner #square2 { left: calc( 0 * var(--offset) ); top: calc( 1 * var(--offset) ); animation: square2 var(--duration) var(--delay) var(--timing-function) infinite, squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both; }
+      .loadingspinner #square3 { left: calc( 1 * var(--offset) ); top: calc( 1 * var(--offset) ); animation: square3 var(--duration) var(--delay) var(--timing-function) infinite, squarefadein var(--in-duration) calc(2 * var(--in-delay)) var(--in-timing-function) both; }
+      .loadingspinner #square4 { left: calc( 2 * var(--offset) ); top: calc( 1 * var(--offset) ); animation: square4 var(--duration) var(--delay) var(--timing-function) infinite, squarefadein var(--in-duration) calc(3 * var(--in-delay)) var(--in-timing-function) both; }
+      .loadingspinner #square5 { left: calc( 3 * var(--offset) ); top: calc( 1 * var(--offset) ); animation: square5 var(--duration) var(--delay) var(--timing-function) infinite, squarefadein var(--in-duration) calc(4 * var(--in-delay)) var(--in-timing-function) both; }
+      
+      @keyframes square1 { 0% { left: calc( 0 * var(--offset) ); top: calc( 0 * var(--offset) ); } 8.333% { left: calc( 0 * var(--offset) ); top: calc( 1 * var(--offset) ); } 100% { left: calc( 0 * var(--offset) ); top: calc( 1 * var(--offset) ); } }
+      @keyframes square2 { 0% { left: calc( 0 * var(--offset) ); top: calc( 1 * var(--offset) ); } 8.333% { left: calc( 0 * var(--offset) ); top: calc( 2 * var(--offset) ); } 16.67% { left: calc( 1 * var(--offset) ); top: calc( 2 * var(--offset) ); } 25.00% { left: calc( 1 * var(--offset) ); top: calc( 1 * var(--offset) ); } 83.33% { left: calc( 1 * var(--offset) ); top: calc( 1 * var(--offset) ); } 91.67% { left: calc( 1 * var(--offset) ); top: calc( 0 * var(--offset) ); } 100% { left: calc( 0 * var(--offset) ); top: calc( 0 * var(--offset) ); } }
+      @keyframes square3 { 0%,100% { left: calc( 1 * var(--offset) ); top: calc( 1 * var(--offset) ); } 16.67% { left: calc( 1 * var(--offset) ); top: calc( 1 * var(--offset) ); } 25.00% { left: calc( 1 * var(--offset) ); top: calc( 0 * var(--offset) ); } 33.33% { left: calc( 2 * var(--offset) ); top: calc( 0 * var(--offset) ); } 41.67% { left: calc( 2 * var(--offset) ); top: calc( 1 * var(--offset) ); } 66.67% { left: calc( 2 * var(--offset) ); top: calc( 1 * var(--offset) ); } 75.00% { left: calc( 2 * var(--offset) ); top: calc( 2 * var(--offset) ); } 83.33% { left: calc( 1 * var(--offset) ); top: calc( 2 * var(--offset) ); } 91.67% { left: calc( 1 * var(--offset) ); top: calc( 1 * var(--offset) ); } }
+      @keyframes square4 { 0% { left: calc( 2 * var(--offset) ); top: calc( 1 * var(--offset) ); } 33.33% { left: calc( 2 * var(--offset) ); top: calc( 1 * var(--offset) ); } 41.67% { left: calc( 2 * var(--offset) ); top: calc( 2 * var(--offset) ); } 50.00% { left: calc( 3 * var(--offset) ); top: calc( 2 * var(--offset) ); } 58.33% { left: calc( 3 * var(--offset) ); top: calc( 1 * var(--offset) ); } 100% { left: calc( 3 * var(--offset) ); top: calc( 1 * var(--offset) ); } }
+      @keyframes square5 { 0% { left: calc( 3 * var(--offset) ); top: calc( 1 * var(--offset) ); } 50.00% { left: calc( 3 * var(--offset) ); top: calc( 1 * var(--offset) ); } 58.33% { left: calc( 3 * var(--offset) ); top: calc( 0 * var(--offset) ); } 66.67% { left: calc( 2 * var(--offset) ); top: calc( 0 * var(--offset) ); } 75.00% { left: calc( 2 * var(--offset) ); top: calc( 1 * var(--offset) ); } 100% { left: calc( 2 * var(--offset) ); top: calc( 1 * var(--offset) ); } }
+      @keyframes squarefadein { 0% { transform: scale(0.75); opacity: 0.0; } 100% { transform: scale(1.0); opacity: 1.0; } }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "dexie": "https://aistudiocdn.com/dexie@^4.2.1",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "dexie-react-hooks": "https://aistudiocdn.com/dexie-react-hooks@^4.2.0",
+    "file-saver": "https://aistudiocdn.com/file-saver@^2.0.5",
+    "xlsx": "https://aistudiocdn.com/xlsx@^0.18.5",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.28.0",
+    "chart.js": "https://aistudiocdn.com/chart.js@^4.4.3",
+    "react-chartjs-2": "https://aistudiocdn.com/react-chartjs-2@^5.2.0",
+    "date-fns": "https://aistudiocdn.com/date-fns@^4.1.0",
+    "date-fns/": "https://aistudiocdn.com/date-fns@^4.1.0/",
+    "jspdf": "https://aistudiocdn.com/jspdf@^2.5.1",
+    "jspdf-autotable": "https://aistudiocdn.com/jspdf-autotable@^3.8.2",
+    "html2canvas": "https://aistudiocdn.com/html2canvas@^1.4.1",
+    "vite": "https://aistudiocdn.com/vite@^7.2.4",
+    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1",
+    "path": "https://aistudiocdn.com/path@^0.12.7",
+    "framer-motion": "https://aistudiocdn.com/framer-motion@^11.3.19"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-base text-text-primary overflow-hidden">
+    <div id="root" class="h-full"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

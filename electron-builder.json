@@ -1,0 +1,16 @@
+
+{
+  "appId": "com.hrmanager.pro",
+  "productName": "HR Manager PRO",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*"
+  ],
+  "win": {
+    "target": "portable",
+    "icon": "public/vite.svg"
+  }
+}
